@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI PPT Studio</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">◧</span>
+          <span class="brand-name">AI PPT Studio</span>
+        </div>
+        <input
+          id="deck-title"
+          class="deck-title"
+          type="text"
+          spellcheck="false"
+          placeholder="演示名称"
+          aria-label="演示名称"
+        />
+        <div class="grow"></div>
+        <div class="themes" id="themes" role="group" aria-label="主题"></div>
+        <button id="btn-sample" class="btn ghost" type="button">示例</button>
+        <button id="btn-new" class="btn ghost" type="button">新建</button>
+        <button id="btn-export" class="btn" type="button">⬇ 导出 .pptx</button>
+        <button id="btn-share" class="btn primary" type="button">⇪ 上传并取链接</button>
+      </header>
+
+      <main class="workspace">
+        <aside class="col col-thumbs">
+          <div class="col-head">
+            <span>幻灯片</span>
+            <span id="slide-count" class="muted"></span>
+          </div>
+          <div id="thumbs" class="thumbs"></div>
+          <button id="btn-add-slide" class="btn ghost block" type="button">＋ 新增一页</button>
+        </aside>
+
+        <section class="col col-canvas">
+          <div class="genbar">
+            <input
+              id="topic"
+              type="text"
+              spellcheck="false"
+              placeholder="输入主题，例如：给团队讲「AI 原生产品」的 10 分钟分享"
+            />
+            <button id="btn-generate" class="btn primary" type="button">✨ 生成初稿</button>
+          </div>
+
+          <div class="stage-wrap">
+            <div id="stage" class="stage"></div>
+          </div>
+
+          <div class="stage-tools">
+            <label class="pick">
+              版式
+              <select id="layout-pick"></select>
+            </label>
+            <label class="pick">
+              主题
+              <select id="theme-pick"></select>
+            </label>
+            <label class="pick">
+              插图
+              <select id="art-pick"></select>
+            </label>
+            <label class="pick">
+              底纹
+              <select id="bg-pick"></select>
+            </label>
+            <span class="grow"></span>
+            <button id="btn-shuffle-art" class="btn ghost" type="button">⟳ 换素材</button>
+            <button id="btn-slide-img" class="btn ghost" type="button">🎨 生成配图</button>
+            <button id="btn-slide-up" class="btn ghost" type="button">↑ 上移</button>
+            <button id="btn-slide-down" class="btn ghost" type="button">↓ 下移</button>
+            <button id="btn-slide-del" class="btn ghost danger" type="button">删除本页</button>
+          </div>
+
+          <div class="notes-wrap">
+            <label for="notes">演讲者备注</label>
+            <textarea id="notes" rows="3" placeholder="这一页想讲什么？（会写进 .pptx 的备注栏）"></textarea>
+          </div>
+        </section>
+
+        <aside class="col col-chat">
+          <div class="col-head">
+            <span>AI 助手</span>
+            <span id="llm-model" class="muted"></span>
+          </div>
+          <div id="chat" class="chat"></div>
+          <div class="compose">
+            <textarea
+              id="chat-input"
+              rows="3"
+              placeholder="用一句话让我改稿：把第 3 页压成 3 条要点 / 整篇换成浅色调 / 加一页讲定价…"
+            ></textarea>
+            <div class="compose-row">
+              <div id="quick" class="quick"></div>
+              <button id="btn-send" class="btn primary" type="button">发送</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span id="status">正在连接 Anna…</span>
+        <span class="grow"></span>
+        <span id="build" class="muted"></span>
+        <span id="usage" class="muted"></span>
+      </footer>
+    </div>
+
+    <div id="busy" class="busy" hidden>
+      <div class="spinner"></div>
+      <div id="busy-text">处理中…</div>
+    </div>
+
+    <script src="./vendor/pptxgen.bundle.js"></script>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

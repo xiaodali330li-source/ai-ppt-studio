@@ -1,0 +1,9 @@
+{
+  "slug": "deck-studio",
+  "name": "AI PPT Studio",
+  "version": "0.1.0",
+  "tagline": "用 AI 从一个主题生成可编辑的 PPT：边聊边改，导出真正可编辑的 .pptx",
+  "description": "AI PPT Studio is an AI presentation workspace that lives inside Anna. Type a topic or paste your notes, and it drafts a complete, structured slide deck; then refine it in plain language (\"把第 3 页压成 3 条要点\", \"换成更正式的口气\", \"加一页讲定价\") or edit every slide by hand — title, bullets, speaker notes and layout. Preview is WYSIWYG at 16:9, and the export is a real, fully editable PowerPoint file (.pptx) you can download or share with a link.\n\n**为什么它不只是「一键生成」**\n\n一次生成永远不够用。它把 AI 放在工作流里，而不是把你挡在外面：初稿由语言模型生成，随后你可以逐页手改，也可以用一句自然语言让 AI 重写某一页或整篇。你的草稿会自动保存，随时接着改。\n\n**它用到了 Anna 的哪些能力**\n\n- `anna.llm.complete` — 生成初稿与按指令改稿（消耗的是你自己在 Anna 上配置的模型与额度，App 不接触任何 API Key）。\n- `anna.image.generate` — 按需为某一页生成配图（可选，会消耗额度）。\n- `anna.upload.inline` — 把生成的 .pptx 上传到平台并换回一个下载链接，方便分享。\n- `anna.storage` — 自动保存当前草稿。\n\n**怎么用**\n\n1. 在右上角输入主题（例如「给团队讲 AI 原生产品的 10 分钟分享」），点「生成初稿」。\n2. 左侧选页、中间改内容、右侧继续用自然语言提要求。\n3. 点「下载 .pptx」保存到本地，或点「上传并获取链接」拿到分享链接。\n\n**What's inside**\n\nA single static SPA bundle (`static-spa`) — no Executa, no Agent-side install. The .pptx is rendered entirely in the browser by a vendored copy of PptxGenJS (MIT), so the app opens instantly and works even when your Anna Agent is offline. All AI work goes through the Anna Host API.",
+  "category": "productivity",
+  "logo_file": "bundle/icon.svg"
+}

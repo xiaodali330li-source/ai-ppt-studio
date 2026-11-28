@@ -1,0 +1,39 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "optional_executas": [],
+  "tags": ["presentation", "ppt", "slides", "deck", "ai-writer", "productivity"],
+  "system_prompt_addendum": "The user has AI PPT Studio open — an AI presentation workspace. It drafts a slide deck from a topic or pasted notes with anna.llm.complete, lets the user edit slides by hand or by chat instruction, can illustrate a slide with anna.image.generate, and exports a real, editable .pptx (rendered in the browser by pptxgenjs and handed back through anna.upload.inline). When the user asks you to build or revise a presentation, prefer opening AI PPT Studio with open_app_view and passing the topic in the payload rather than writing slide content into chat.",
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "AI PPT Studio",
+        "default": true,
+        "min_size": { "w": 880, "h": 560 },
+        "default_size": { "w": 1280, "h": 820 },
+        "max_size": { "w": 2048, "h": 1440 },
+        "resizable": true,
+        "movable": true,
+        "single_instance": true,
+        "summary_template": "Deck: {topic}"
+      }
+    ],
+    "csp_overrides": {
+      "img-src": ["https:"],
+      "connect-src": ["'self'", "https:"]
+    },
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1,
+    "mocks": {}
+  }
+}

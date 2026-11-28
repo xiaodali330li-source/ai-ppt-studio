@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="AI PPT Studio">
+  <title>AI PPT Studio — AI 幻灯片工作台</title>
+  <defs>
+    <linearGradient id="ds-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C1B23"/>
+      <stop offset="1" stop-color="#0B0B0E"/>
+    </linearGradient>
+    <radialGradient id="ds-glow" cx="0.2" cy="0.12" r="0.85">
+      <stop offset="0" stop-color="#E4563F" stop-opacity="0.26"/>
+      <stop offset="0.5" stop-color="#E4563F" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#E4563F" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ds-dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="17" cy="17" r="1.6" fill="#FFFFFF" opacity="0.055"/>
+    </pattern>
+    <linearGradient id="ds-card" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#EEE6D9"/>
+    </linearGradient>
+    <linearGradient id="ds-spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0654B"/>
+      <stop offset="1" stop-color="#B23A2E"/>
+    </linearGradient>
+    <filter id="ds-drop" x="-30%" y="-30%" width="160%" height="175%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    <filter id="ds-halo" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <!-- the app's own ink ground, with the same faint dot texture the slides use -->
+  <rect width="512" height="512" fill="url(#ds-tile)"/>
+  <rect width="512" height="512" fill="url(#ds-dots)"/>
+  <rect width="512" height="512" fill="url(#ds-glow)"/>
+
+  <!-- one 16:9 page, tilted slightly: a deck mid-edit, not a static file -->
+  <g transform="rotate(-5 256 259.5)">
+    <rect x="76" y="158" width="360" height="203" rx="18" fill="url(#ds-card)" filter="url(#ds-drop)"/>
+    <g transform="translate(76 158)">
+      <rect x="40" y="42" width="64" height="10" rx="5" fill="#B23A2E"/>
+      <rect x="40" y="68" width="228" height="21" rx="7" fill="#161519"/>
+      <rect x="40" y="97" width="156" height="21" rx="7" fill="#161519"/>
+      <rect x="40" y="138" width="248" height="8" rx="4" fill="#C9BFAE"/>
+      <rect x="40" y="158" width="198" height="8" rx="4" fill="#C9BFAE"/>
+    </g>
+  </g>
+
+  <!-- the AI mark: the one thing that makes this a deck made *with* Anna -->
+  <g>
+    <path d="M398 90 Q407 139 456 148 Q407 157 398 206 Q389 157 340 148 Q389 139 398 90 Z"
+          fill="url(#ds-spark)" filter="url(#ds-halo)" opacity="0.6"/>
+    <path d="M398 90 Q407 139 456 148 Q407 157 398 206 Q389 157 340 148 Q389 139 398 90 Z"
+          fill="url(#ds-spark)"/>
+  </g>
+</svg>

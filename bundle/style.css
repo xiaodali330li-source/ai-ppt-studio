@@ -1,0 +1,807 @@
+/* AI PPT Studio — three-column AI presentation workspace.
+   No web fonts (CSP font-src), no external CSS. Theme follows Anna's light/dark. */
+
+:root {
+  --bg: #0d1017;
+  --panel: #141922;
+  --panel-2: #1a202b;
+  --line: #262e3c;
+  --text: #e6eaf2;
+  --muted: #8d99ad;
+  --accent: #6ea8fe;
+  --accent-ink: #08111f;
+  --danger: #ff7b72;
+  --radius: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f6fa;
+  --panel: #ffffff;
+  --panel-2: #eef1f7;
+  --line: #d8dee9;
+  --text: #161b26;
+  --muted: #64708a;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --danger: #cf222e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── topbar ─────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex: 0 0 auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 6px;
+}
+
+.logo {
+  color: var(--accent);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.brand-name {
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.deck-title {
+  width: 230px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  font-weight: 550;
+}
+
+.deck-title:hover {
+  border-color: var(--line);
+}
+
+.grow {
+  flex: 1 1 auto;
+}
+
+.themes {
+  display: flex;
+  gap: 5px;
+  margin-right: 4px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ── buttons ────────────────────────────────────────────── */
+.btn {
+  padding: 6px 11px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.danger {
+  color: var(--danger);
+}
+
+.btn.block {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ── workspace ──────────────────────────────────────────── */
+.workspace {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr) 296px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.col-thumbs,
+.col-chat {
+  background: var(--panel);
+}
+
+.col-thumbs {
+  border-right: 1px solid var(--line);
+  padding: 10px;
+  /* A query container so the rail can measure itself: how tall five 16:9
+     thumbnails are is a function of this column's width, not of the window's. */
+  container-type: inline-size;
+}
+
+.col-chat {
+  border-left: 1px solid var(--line);
+}
+
+.col-canvas {
+  padding: 12px 16px;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  padding: 4px 0 8px;
+}
+
+.col-chat .col-head,
+.col-thumbs .col-head {
+  padding: 12px 12px 8px;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── thumbnails ─────────────────────────────────────────── */
+.thumbs {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Five cards on screen, the rest scrolled. Without a cap the column simply
+     grows and flexbox shrinks every card below its 16:9 height, which is what
+     turned a long deck into a stack of squashed slivers. Five cards, four 8px
+     gaps, and the cards' own 1px borders already sit inside their
+     aspect-ratio boxes — so the arithmetic is just "five cards plus gaps".
+     A short window still shows fewer: `flex: 1 1 auto` above lets the rail
+     hand back whatever height it cannot actually get. */
+  max-height: calc(5 * 100cqw * 9 / 16 + 4 * 8px);
+}
+
+.thumb {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 16 / 9;
+  /* Never let the rail's flex column compress a card: the aspect ratio, not
+     the leftover height, decides how tall a thumbnail is. */
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 8px;
+  gap: 4px;
+  text-align: left;
+}
+
+.thumb[aria-current="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.thumb .t-idx {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  font-size: 9px;
+  opacity: 0.5;
+}
+
+.thumb .t-title {
+  font-weight: 650;
+  font-size: 9.5px;
+  line-height: 1.15;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.thumb .t-line {
+  height: 3px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+/* ── generate bar ───────────────────────────────────────── */
+.genbar {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.genbar input {
+  flex: 1 1 auto;
+  padding: 8px 11px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.genbar input:focus,
+.deck-title:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── slide stage ────────────────────────────────────────── */
+.stage-wrap {
+  flex: 0 0 auto;
+}
+
+.stage {
+  /* Every size in the canvas is a multiple of --s, which the ResizeObserver
+     rewrites to `width/100`. It must carry a unit: `calc(9.36 * 2.2)` is not a
+     length, and the browser silently drops the whole declaration — which used
+     to flatten the padding to 0 and the type to the 13px default. */
+  --s: 6px;
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Mirrors the .pptx export (0.85in sides / 0.55in top on a 13.33×7.5in
+     slide), so the preview and the exported file agree. */
+  padding: calc(var(--s) * 4.1) calc(var(--s) * 6.4) calc(var(--s) * 5.2);
+  font-size: calc(var(--s) * 1.9);
+  line-height: 1.42;
+  --fs-title: calc(var(--s) * 4.4);
+  --fs-sub: calc(var(--s) * 2.1);
+  --fs-body: calc(var(--s) * 1.85);
+  /* Display type is a per-template decision: a magazine spread sets its
+     headline in a serif, a launch deck in the UI sans. The face is a variable
+     so the renderer only has to name its choice, not rewrite each rule. */
+  --font-display: var(--font);
+  /* The hairline colour, rewritten from the template's `rule` every repaint.
+     It has to sit on this template's ground, so it cannot live in `:root`. */
+  --rule: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.stage.serif-display {
+  --font-display: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun",
+    serif;
+}
+
+.stage .s-accent-line {
+  width: calc(var(--s) * 9);
+  height: calc(var(--s) * 0.6);
+  border-radius: 3px;
+}
+
+.kicker {
+  font-size: calc(var(--s) * 1.35);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.sec-num {
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 7.2);
+  line-height: 1;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.quote-mark {
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 8);
+  line-height: 0.8;
+  opacity: 0.85;
+}
+
+/* The masthead strip: what this deck is, and where we are in it. */
+.eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--s) * 2);
+  font-size: calc(var(--s) * 1.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.eyebrow .eb-l {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.eyebrow .eb-r {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-line {
+  height: 1px;
+  background: var(--rule);
+}
+
+.foot {
+  position: absolute;
+  left: calc(var(--s) * 6.4);
+  right: calc(var(--s) * 6.4);
+  bottom: calc(var(--s) * 1.6);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--s) * 2);
+  padding-top: calc(var(--s) * 0.8);
+  border-top: 1px solid var(--rule);
+  font-size: calc(var(--s) * 1.2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.foot .fo-r {
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-center {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s) * 1.2);
+}
+
+.stage-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s) * 0.9);
+  margin-bottom: calc(var(--s) * 1.5);
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s) * 0.7);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bullets.two {
+  display: block;
+  columns: 2;
+  column-gap: calc(var(--s) * 4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transition: background-color 180ms ease;
+  }
+}
+
+.brow {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--s) * 0.9);
+  break-inside: avoid;
+  /* A hairline under every entry: the difference between a wall of text and a
+     magazine list, and it costs one declaration. */
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: calc(var(--s) * 0.5);
+}
+
+.brow .dot {
+  flex: 0 0 auto;
+  width: calc(var(--s) * 0.55);
+  height: calc(var(--s) * 0.55);
+  border-radius: 50%;
+  margin-top: calc(var(--s) * 0.85);
+}
+
+.brow input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stage .fld {
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 0;
+  width: 100%;
+  resize: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+.stage .fld:hover {
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.stage .fld:focus {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: none;
+}
+
+.stage .fld::placeholder {
+  opacity: 0.42;
+}
+
+/* Declared after `.stage .fld`: both selectors are one class on `.stage`, so
+   source order settles the tie — and `font: inherit` used to win, flattening
+   every heading to the 13px UI default and un-bolding it. */
+.stage .s-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.16;
+}
+
+.stage .s-sub {
+  font-size: var(--fs-sub);
+  opacity: 0.86;
+}
+
+.imgbox {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.imgbox img,
+.imgbox svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* The locally drawn motif. An inline <svg> with no intrinsic size collapses to
+   zero unless it is told to fill, so the rule above is what keeps a first draft
+   from rendering as an empty plate. */
+.imgbox.motif {
+  background: none;
+}
+
+.imgbox .ph {
+  font-size: calc(var(--s) * 1.4);
+  opacity: 0.5;
+  text-align: center;
+  padding: 6px;
+}
+
+.stage-body {
+  display: flex;
+  gap: calc(var(--s) * 2.4);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.stage-body .left {
+  flex: 1 1 55%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stage-body .imgbox {
+  flex: 1 1 45%;
+}
+
+.stage.bg-image {
+  padding: 0;
+}
+
+.stage.bg-image .imgbox {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.stage.bg-image .veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.72));
+}
+
+.stage.bg-image .overlay {
+  position: relative;
+  margin-top: auto;
+  padding: calc(var(--s) * 3);
+  color: #fff;
+}
+
+/* ── stage tools + notes ────────────────────────────────── */
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.pick select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.notes-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.notes-wrap label {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+textarea {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ── chat ───────────────────────────────────────────────── */
+.chat {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.msg {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.msg.user {
+  background: var(--accent);
+  color: var(--accent-ink);
+  align-self: flex-end;
+  max-width: 92%;
+}
+
+.msg.assistant {
+  background: var(--panel-2);
+  align-self: flex-start;
+  max-width: 96%;
+}
+
+.msg.note {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+}
+
+.msg.error {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+.msg a {
+  color: inherit;
+}
+
+.compose {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.compose-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.quick {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.compose textarea {
+  min-height: 58px;
+}
+
+/* ── statusbar ──────────────────────────────────────────── */
+.statusbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.statusbar .ok {
+  color: var(--text);
+}
+
+/* ── busy overlay ───────────────────────────────────────── */
+.busy {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 20;
+}
+
+/* An author rule beats the UA `[hidden] { display: none }`, so the overlay must
+   opt out explicitly — otherwise it stays painted over the whole app at rest. */
+.busy[hidden] {
+  display: none;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 720ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 132px minmax(0, 1fr) 260px;
+  }
+  .deck-title {
+    width: 150px;
+  }
+}
